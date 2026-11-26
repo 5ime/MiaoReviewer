@@ -1,20 +1,30 @@
 // ==UserScript==
 // @name         喵脚本·校友邦日志/周志批阅助手
 // @namespace    https://www.xybsyw.com/
-// @version      1.0.0
+// @version      1.1.0
 // @description  校友邦实习日志/周志批阅助手
 // @author       iami233
 // @homepage     https://github.com/5ime/MiaoReviewer
 // @supportURL   https://github.com/5ime/MiaoReviewer/issues
 // @license      GPL-3.0
-// @match        https://www.xybsyw.com/*
+// @match        https://*.xybsyw.com/*
 // @run-at       document-start
 // ==/UserScript==
 
 (function() {
     'use strict';
 
-    const TARGET_URL = "https://www.xybsyw.com/#/dailyBlogsReview?blogType=1";
+    const TARGET_HASH = "#/dailyBlogsReview?blogType=1";
+    const BASE_PATH = /^\/(index\.html)?$/.test(window.location.pathname) ? window.location.pathname : "/index.html";
+    const TARGET_URL = window.location.origin + BASE_PATH + TARGET_HASH;
+
+    // 按 hash 路由判断，不比较整条 URL：有无 index.html、www/m 子域、参数顺序都不影响
+    function isTargetPage() {
+        const [path, query] = window.location.hash.replace(/^#/, "").split("?");
+        if (path !== "/dailyBlogsReview") return false;
+        const blogType = new URLSearchParams(query || "").get("blogType");
+        return (blogType || "1") === "1";
+    }
 
     // 批阅分数区间
     const SCORE_MIN = 94;
@@ -78,7 +88,7 @@
             console.log("快捷键：Alt + 1");
             console.log("======================================");
 
-            if (window.location.href !== TARGET_URL) {
+            if (!isTargetPage()) {
                 console.log("当前页面非目标页，正在跳转...");
                 window.location.href = TARGET_URL;
                 setTimeout(() => startFullAutoReview(), 2500);
